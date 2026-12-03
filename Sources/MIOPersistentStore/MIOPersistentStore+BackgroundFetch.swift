@@ -168,12 +168,11 @@ extension MIOPersistentStore
             do {
                 let object_ids = try store.loadObjectIDs( request, entity: entity )
 
-                var known_ids = Set<NSManagedObjectID>()
-
-                store.cacheQueue.sync {
-                    known_ids = Set( store.backgroundFetchRecords[ signature ]?.resultIDs ?? [] )
+                let known_ids = store.cacheQueue.sync {
+                    let known_ids = Set( store.backgroundFetchRecords[ signature ]?.resultIDs ?? [] )
                     store.backgroundFetchRecords[ signature ]?.resultIDs = object_ids
                     store.backgroundFetchRecords[ signature ]?.phase = .idle
+                    return known_ids
                 }
 
                 weak_context?.perform {
